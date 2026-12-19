@@ -2,7 +2,14 @@
 
 Baixa vídeo e áudio do YouTube para as cenas do canal **@antesdedormir.fe**.
 
-## Pelo celular (app do GitHub ou navegador)
+## No Termux (recomendado: usa a sua internet)
+
+1. No Termux: `termux-setup-storage` (toque em Permitir).
+2. Rode o instalador: `bash ~/storage/downloads/instalar-baixar-termux.sh` (o arquivo `termux/instalar.sh` deste repositório).
+3. No app do YouTube: **Compartilhar › Termux**. Aparece o menu: vídeo e/ou áudio, qualidade, formato do áudio, H.264 e trecho.
+4. Os arquivos vão para **Downloads/Cenas**. Se parar de funcionar: `baixar atualizar`.
+
+## Pelo GitHub Actions (costuma ser bloqueado pelo YouTube)
 
 1. Abra **Actions** › **Baixar do YouTube** › **Run workflow**.
 2. Cole o link e escolha:
