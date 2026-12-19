@@ -1,0 +1,104 @@
+name: Baixar do YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Link do YouTube"
+        required: true
+        type: string
+      tipo:
+        description: "O que baixar"
+        required: true
+        default: "video e audio"
+        type: choice
+        options:
+          - "video e audio"
+          - "so video"
+          - "so audio"
+      qualidade:
+        description: "Qualidade do video"
+        required: true
+        default: "1080p"
+        type: choice
+        options:
+          - "1080p"
+          - "720p"
+          - "480p"
+          - "1440p"
+          - "2160p (4K)"
+          - "melhor disponivel"
+      formato_audio:
+        description: "Formato do audio (quando baixar audio)"
+        required: true
+        default: "mp3"
+        type: choice
+        options:
+          - "mp3"
+          - "m4a"
+          - "wav"
+          - "opus"
+          - "flac"
+      h264:
+        description: "Converter o video para H.264 se vier em outro codec (recomendado para editar)"
+        required: true
+        default: true
+        type: boolean
+      inicio:
+        description: "Inicio do trecho (opcional, ex.: 1:20)"
+        required: false
+        type: string
+      fim:
+        description: "Fim do trecho (opcional, ex.: 2:45)"
+        required: false
+        type: string
+
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Instalar ferramentas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q -U "yt-dlp[default]"
+          yt-dlp --version
+
+      - name: Baixar
+        env:
+          URL: ${{ inputs.url }}
+          TIPO: ${{ inputs.tipo }}
+          QUALIDADE: ${{ inputs.qualidade }}
+          FORMATO_AUDIO: ${{ inputs.formato_audio }}
+          H264: ${{ inputs.h264 }}
+          INICIO: ${{ inputs.inicio }}
+          FIM: ${{ inputs.fim }}
+        run: bash scripts/baixar.sh
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "### Arquivos"
+            echo '```'
+            ls -lh saida/ 2>/dev/null || echo "nenhum arquivo"
+            echo '```'
+            [ -f saida/info.txt ] && { echo '```'; cat saida/info.txt; echo '```'; }
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baixado
+          path: saida/
+          retention-days: 3
+          compression-level: 0
